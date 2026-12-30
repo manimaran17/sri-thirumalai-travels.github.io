@@ -59,6 +59,42 @@ document.addEventListener("click", event => {
   update();
 });
 
+// Destination board
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const places = document.querySelectorAll(".route button");
+const roll = (el, from, to) => calm.matches ? null
+  : el.animate([{ transform: `translateY(${from})` }, { transform: `translateY(${to})` }], { duration: 220, easing: "ease-in-out" });
+let turn = 0;
+async function showOnBoard(place, note) {
+  const mine = ++turn;
+  const lines = [$("board-place"), $("board-note")];
+  await Promise.all(lines.map(el => roll(el, "0", "-160%")?.finished));
+  if (mine !== turn) return;
+  lines[0].textContent = place;
+  lines[1].textContent = note;
+  lines.forEach(el => roll(el, "160%", "0"));
+}
+places.forEach(button => {
+  button.setAttribute("aria-pressed", "false");
+  button.addEventListener("click", () => {
+    places.forEach(b => b.setAttribute("aria-pressed", String(b === button)));
+    field.trip.value = button.dataset.trip;
+    field.place.value = button.dataset.place;
+    update();
+    showOnBoard(button.dataset.place, button.dataset.note);
+  });
+});
+
+// Quick booking on the home section
+$("quick").addEventListener("submit", event => {
+  event.preventDefault();
+  const place = $("quick-place").value.trim();
+  if (place) field.place.value = place;
+  update();
+  $("book").scrollIntoView();
+  (place ? field.from : field.place).focus({ preventScroll: true });
+});
+
 function copy(text) {
   const box = document.createElement("textarea");
   box.value = text;
@@ -93,6 +129,11 @@ form.addEventListener("submit", event => {
   $("status").textContent = copy($("message").textContent)
     ? "Message copied. In the Instagram chat, long-press the message box, tap Paste, then Send."
     : "Your browser did not copy the message. Select the text above, copy it, and paste it in the Instagram chat.";
+  if (!calm.matches) {
+    const go = form.querySelector(".go");
+    go.querySelector("svg").animate([{ transform: "translateX(-80px)" }, { transform: `translateX(${go.offsetWidth + 20}px)` }], { duration: 1400, easing: "ease-in" });
+    go.querySelector("span").animate([{ opacity: 1 }, { opacity: .15, offset: .2 }, { opacity: .15, offset: .8 }, { opacity: 1 }], 1500);
+  }
   window.open(`https://ig.me/m/${INSTAGRAM}`, "_blank", "noopener");
 });
 
@@ -108,4 +149,34 @@ document.querySelector(".gallery").addEventListener("click", event => {
 });
 viewer.addEventListener("click", event => {
   if (event.target.tagName !== "IMG") viewer.close();
+});
+
+// The small van in the header drives as the visitor scrolls
+let waiting = false;
+function drive() {
+  waiting = false;
+  const root = document.documentElement;
+  const length = root.scrollHeight - innerHeight;
+  root.style.setProperty("--p", length > 0 ? Math.min(1, Math.max(0, scrollY / length)).toFixed(4) : 0);
+}
+function askDrive() {
+  if (!waiting) { waiting = true; requestAnimationFrame(drive); }
+}
+addEventListener("scroll", askDrive, { passive: true });
+addEventListener("resize", askDrive);
+drive();
+
+// Vehicles pull in and safety icons draw once
+const watcher = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (entry.isIntersecting) { entry.target.classList.add("seen"); watcher.unobserve(entry.target); }
+  }
+}, { threshold: .25 });
+document.querySelectorAll(".vehicle, .safety li").forEach(el => watcher.observe(el));
+
+// The 3D letters lean with the mouse
+const heroBox = document.querySelector(".hero");
+heroBox.addEventListener("pointermove", event => {
+  if (calm.matches || event.pointerType !== "mouse") return;
+  heroBox.style.setProperty("--x", ((.5 - event.clientX / innerWidth) * 1.6).toFixed(2));
 });
