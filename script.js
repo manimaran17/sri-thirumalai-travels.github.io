@@ -168,8 +168,9 @@ $("insta").addEventListener("click", async () => {
   const copied = await copy(message.textContent);
   chat.hidden = false;
   if (copied) {
-    $("status").textContent = "Message copied. Now open the chat, long-press the message box, tap Paste, then Send.";
-    chat.focus({ preventScroll: true });
+    $("status").textContent = "Message copied. Paste it in the Instagram chat and tap Send. If the chat did not open, tap the button below.";
+    if (inInstagram) location.href = chat.href;
+    else window.open(chat.href, "_blank", "noopener");
   } else {
     getSelection().selectAllChildren(message);
     $("status").textContent = "This browser blocked copying. Long-press the message above, tap Copy, then open the chat and paste it.";

@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,400..800&family=Noto+Serif+Tamil:wght@900&display=swap">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body id="top">
@@ -230,14 +230,15 @@
         <p class="label" id="message-label">Your booking message</p>
         <pre id="message" tabindex="0" aria-labelledby="message-label"></pre>
         <button class="button go" type="submit"><span>Book on WhatsApp</span><svg viewBox="-4 -34 312 192" aria-hidden="true"><use href="#van"/></svg></button>
-        <button id="insta" class="button second" type="button">Copy message for Instagram</button>
+        <button id="insta" class="button second" type="button" aria-describedby="insta-note">Book on Instagram</button>
+        <p id="insta-note" class="note">Your message is copied for you. In the chat, long-press the message box, tap Paste, then Send.</p>
         <p id="status" class="status" role="status"></p>
         <a id="chat" class="button second" href="https://ig.me/m/sri_thirumalai_travels77" target="_blank" rel="noopener" hidden>Open Instagram chat</a>
       </div>
     </form>
     <ol class="steps">
       <li><h3>Fill in your trip details</h3><p>Vehicle, destination and travel dates. The total days and your message are prepared automatically.</p></li>
-      <li><h3>Tap “Book on WhatsApp”</h3><p>Your message is already typed in the chat. Just tap <strong>Send</strong>. If you prefer Instagram, copy the message, open the chat and paste it.</p></li>
+      <li><h3>Tap “Book on WhatsApp”</h3><p>Your message is already typed in the chat. Just tap <strong>Send</strong>. If you tap “Book on Instagram”, your message is copied and our chat opens. Just <strong>Paste</strong> and <strong>Send</strong>.</p></li>
       <li><h3>Confirm and relax</h3><p>We will confirm your route and fare. Then simply relax. We will take care of the drive.</p></li>
     </ol>
   </div>
@@ -265,6 +266,6 @@
 </footer>
 
 <dialog id="viewer" aria-label="Photo"><button type="button">Close</button><img alt=""></dialog>
-<script src="script.js?v=10"></script>
+<script src="script.js?v=11"></script>
 </body>
 </html>
