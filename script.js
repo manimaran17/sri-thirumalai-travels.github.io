@@ -180,3 +180,16 @@ heroBox.addEventListener("pointermove", event => {
   if (calm.matches || event.pointerType !== "mouse") return;
   heroBox.style.setProperty("--x", ((.5 - event.clientX / innerWidth) * 1.6).toFixed(2));
 });
+
+// Pause the driving scene: by button, or while it is off screen
+const scene = document.querySelector(".drive");
+const pause = scene.querySelector(".pause");
+let paused = false, visible = true;
+const setScene = () => scene.classList.toggle("stopped", paused || !visible);
+pause.addEventListener("click", () => {
+  paused = !paused;
+  pause.textContent = paused ? "Play" : "Pause";
+  pause.setAttribute("aria-label", pause.textContent + " animation");
+  setScene();
+});
+new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; setScene(); }).observe(scene);
