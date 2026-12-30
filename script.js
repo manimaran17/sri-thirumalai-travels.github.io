@@ -1,5 +1,4 @@
 // Instagram account that receives bookings.
-const INSTAGRAM = "sri_thirumalai_travels77";
 
 const $ = id => document.getElementById(id);
 const form = $("trip");
@@ -95,16 +94,34 @@ $("quick").addEventListener("submit", event => {
   (place ? field.from : field.place).focus({ preventScroll: true });
 });
 
-function copy(text) {
+// Two ways to copy, because browsers inside apps such as Instagram often block one of them
+async function copy(text) {
   const box = document.createElement("textarea");
   box.value = text;
-  box.style.cssText = "position:fixed;top:0;opacity:0";
+  box.readOnly = true;
+  box.style.cssText = "position:fixed;top:0;left:0;font-size:16px;opacity:0";
   document.body.append(box);
-  box.select();
-  const ok = document.execCommand("copy");
+  box.focus({ preventScroll: true });
+  box.setSelectionRange(0, text.length);
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch {}
   box.remove();
+  try {
+    const wait = new Promise((_, fail) => setTimeout(fail, 1500));
+    await Promise.race([navigator.clipboard.writeText(text), wait]);
+    ok = true;
+  } catch {}
   return ok;
 }
+
+// Instagram's own browser opens the chat better in the same tab
+const chat = $("chat");
+if (/Instagram/i.test(navigator.userAgent)) chat.removeAttribute("target");
+form.addEventListener("input", () => {
+  if (chat.hidden) return;
+  chat.hidden = true;
+  $("status").textContent = "You changed the details. Copy the message again.";
+});
 
 const problems = {
   place: "Enter where you want to go.",
@@ -114,7 +131,7 @@ const problems = {
 };
 field.place.required = field.from.required = true;
 
-form.addEventListener("submit", event => {
+form.addEventListener("submit", async event => {
   event.preventDefault();
   update();
   const names = Object.keys(problems);
@@ -126,15 +143,22 @@ form.addEventListener("submit", event => {
     field[bad].focus();
     return;
   }
-  $("status").textContent = copy($("message").textContent)
-    ? "Message copied. In the Instagram chat, long-press the message box, tap Paste, then Send."
-    : "Your browser did not copy the message. Select the text above, copy it, and paste it in the Instagram chat.";
-  if (!calm.matches) {
-    const go = form.querySelector(".go");
-    go.querySelector("svg").animate([{ transform: "translateX(-80px)" }, { transform: `translateX(${go.offsetWidth + 20}px)` }], { duration: 1400, easing: "ease-in" });
-    go.querySelector("span").animate([{ opacity: 1 }, { opacity: .15, offset: .2 }, { opacity: .15, offset: .8 }, { opacity: 1 }], 1500);
+  const message = $("message");
+  const copied = await copy(message.textContent);
+  chat.hidden = false;
+  if (copied) {
+    $("status").textContent = "Message copied. Now open the chat, long-press the message box, tap Paste, then Send.";
+    chat.focus({ preventScroll: true });
+  } else {
+    getSelection().selectAllChildren(message);
+    $("status").textContent = "This browser blocked copying. Long-press the message above, tap Copy, then open the chat and paste it.";
   }
-  window.open(`https://ig.me/m/${INSTAGRAM}`, "_blank", "noopener");
+  // Keep the message, the note and the chat button together on screen
+  requestAnimationFrame(() => (copied ? chat : message).scrollIntoView({ block: copied ? "nearest" : "start" }));
+});
+chat.addEventListener("click", () => {
+  if (calm.matches) return;
+  chat.querySelector("svg").animate([{ transform: "translateX(-80px)" }, { transform: `translateX(${chat.offsetWidth + 20}px)` }], { duration: 1400, easing: "ease-in" });
 });
 
 // Photo viewer
